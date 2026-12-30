@@ -106,29 +106,36 @@ namespace NaturalLight
             tries.Clear();
 #endif
             Flames.Clear();
+            burns.Clear();
             Report = "";
         }
 
         /// <summary>The colour of an engine's light, from what it burns.</summary>
-        static Color TintOf(ModuleEngines engine, out float bright)
+        /// <summary>What each engine burns, as Keystone reads it for the flames and the smoke (its propellants' names, a config's
+        /// word, the game's own engines' table), asked once for each engine. Since 2026-12-23: until then the game's own names
+        /// exactly, and an engine burning another mod's fuel with liquid oxygen lit what was round it as a nuclear engine does.</summary>
+        readonly Dictionary<ModuleEngines, Keystone.Fuel> burns = new Dictionary<ModuleEngines, Keystone.Fuel>();
+
+        Color TintOf(ModuleEngines engine, out float bright)
         {
-            bool solid = false, xenon = false, mono = false, oxidizer = false, air = false, fuel = false;
+            bool xenon = false, air = false;
             foreach (Propellant p in engine.propellants)
             {
-                string name = p.name;
-                if (name == "SolidFuel") solid = true;
-                else if (name == "XenonGas") xenon = true;
-                else if (name == "MonoPropellant") mono = true;
-                else if (name == "Oxidizer") oxidizer = true;
-                else if (name == "IntakeAir") air = true;
-                else if (name == "LiquidFuel") fuel = true;
+                Keystone.Stuff s = Keystone.Propellants.What(p.name);
+                if (s == Keystone.Stuff.Electric) xenon = true;
+                else if (s == Keystone.Stuff.Air) air = true;
             }
             bright = 1f;
-            if (solid) { bright = 1.25f; return new Color(1f, 0.84f, 0.58f); }                 // white-hot and smoky
             if (xenon) { bright = 0.5f; return new Color(0.45f, 0.8f, 1f); }                    // the blue of an ion engine
-            if (mono) { bright = 0.6f; return new Color(1f, 0.92f, 0.78f); }
             if (air) { bright = 0.45f; return new Color(1f, 0.62f, 0.32f); }                    // a jet: little to see without its afterburner
-            if (fuel && !oxidizer) { bright = 0.7f; return new Color(1f, 0.5f, 0.25f); }       // hot hydrogen from a nuclear engine
+            if (!burns.TryGetValue(engine, out Keystone.Fuel fuel))
+                burns[engine] = fuel = Keystone.Engines.Burns(engine, engine.part != null && engine.part.partInfo != null ? engine.part.partInfo.name : null);
+            switch (fuel)
+            {
+                case Keystone.Fuel.Solid: bright = 1.25f; return new Color(1f, 0.84f, 0.58f);      // white-hot and smoky
+                case Keystone.Fuel.Mono: bright = 0.6f; return new Color(1f, 0.92f, 0.78f);
+                case Keystone.Fuel.Reactor: bright = 0.7f; return new Color(1f, 0.5f, 0.25f);      // hot hydrogen from a nuclear engine
+            }
             return new Color(1f, 0.7f, 0.4f);                                                 // fuel and oxidiser
         }
 
@@ -202,6 +209,7 @@ namespace NaturalLight
                 {
                     nextLook = Time.realtimeSinceStartup + 0.5f;
                     engines.Clear();
+                    if (burns.Count > 2048) burns.Clear();
                     Vector3 here = flown.transform.position;
                     foreach (Vessel v in FlightGlobals.VesselsLoaded)
                     {

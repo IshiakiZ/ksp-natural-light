@@ -26,6 +26,7 @@ namespace NaturalLight
         static Shader shader;
         static bool tried;
         static string why = "";
+        static readonly int idClouds = Shader.PropertyToID("scattererReconstructedCloud");
 
         CommandBuffer commands;
         Camera onCamera;
@@ -184,6 +185,8 @@ namespace NaturalLight
 #endif
             // (the picture so far is read as it stands, by the first go, and not copied first)
             commands.SetGlobalTexture("_ShaftScene", BuiltinRenderTextureType.CameraTarget);
+            // (how much shows through the clouds, as whatever mod draws them hands it to Scatterer's sun flare; white where nobody has)
+            if (Shader.GetGlobalTexture(idClouds) == null) Shader.SetGlobalTexture(idClouds, Texture2D.whiteTexture);
             commands.SetRenderTarget(bright); commands.ClearRenderTarget(false, true, Color.black); commands.DrawMesh(sheet, Matrix4x4.identity, far, 0, 0);
 #if DEV
             }

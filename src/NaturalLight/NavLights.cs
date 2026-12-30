@@ -91,6 +91,17 @@ namespace NaturalLight
 
         Craft Make(Vessel v)
         {
+            // (an aeroplane's wings, not a rocket's fins: a basic fin lifts a tenth to a third of what a wing panel does, and a
+            // spaceplane's wings add up to several. Counted first, before any model is gone through: until 2026-11-30 a
+            // rocket's every model was gone through every two seconds)
+            int wings = 0;
+            float area = 0f;
+            foreach (Part p in v.parts)
+            {
+                ModuleLiftingSurface lifts = p != null ? p.FindModuleImplementing<ModuleLiftingSurface>() : null;
+                if (lifts != null && !(lifts is ModuleControlSurface)) { wings++; area += lifts.deflectionLiftCoeff; }
+            }
+            if (wings < 2 || area < 1.5f) return null;
             Transform r = v.ReferenceTransform != null ? v.ReferenceTransform : v.transform;
             Vector3 nose = r.up, top = -r.forward, right = r.right;
             Vector3 com = (Vector3)v.CoMD;
@@ -98,14 +109,11 @@ namespace NaturalLight
             Part portPart = null, starPart = null, tailPart = null, topPart = null;
             Vector3 port = Vector3.zero, star = Vector3.zero, tail = Vector3.zero, topAt = Vector3.zero;
             float most = float.MinValue, least = float.MaxValue, rear = float.MaxValue, high = float.MinValue;
-            int wings = 0;
-            float area = 0f;
             foreach (Part p in v.parts)
             {
                 if (p == null) continue;
                 ModuleLiftingSurface lifts = p.FindModuleImplementing<ModuleLiftingSurface>();
                 bool wing = lifts != null && !(lifts is ModuleControlSurface);
-                if (wing) { wings++; area += lifts.deflectionLiftCoeff; }
                 foreach (MeshFilter mf in p.FindModelComponents<MeshFilter>())
                 {
                     Mesh mesh = mf != null ? mf.sharedMesh : null;
@@ -124,9 +132,7 @@ namespace NaturalLight
                     }
                 }
             }
-            // (an aeroplane's wings, not a rocket's fins: a basic fin lifts a tenth to a third of what a wing panel does, and a
-            // spaceplane's wings add up to several)
-            if (wings < 2 || area < 1.5f || portPart == null || starPart == null || most - least < 4f || most < 1f || least > -1f) return null;
+            if (portPart == null || starPart == null || most - least < 4f || most < 1f || least > -1f) return null;
             var c = new Craft { V = v, Phase = UnityEngine.Random.value };
             Add(c, Kind.Port, portPart, port, -right);
             Add(c, Kind.Starboard, starPart, star, right);

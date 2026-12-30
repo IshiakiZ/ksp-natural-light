@@ -174,7 +174,7 @@ namespace NaturalLight
 #if DEV
             last = this;
 #endif
-            bool wanted = Daylight.On && Daylight.Veil != null && Daylight.Veil && Daylight.Near && !MapView.MapIsEnabled && !broken
+            bool wanted = Daylight.On && Daylight.Veil != null && Daylight.Veil && Daylight.Near && !MapView.MapIsEnabled && !Keystone.Weather.Indoors && !broken
 #if DEV
                 && !off
 #endif

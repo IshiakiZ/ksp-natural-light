@@ -32,6 +32,7 @@ uniform vec4 _ShaftTint;     // rgb: their colour, a: how much of them shows ove
 uniform sampler2D _ShaftRays;   // the last go's work
 uniform sampler2D _ShaftScene;  // the picture as the game has drawn it so far (handed over as it is, not kept by the material)
 uniform sampler2D _CameraDepthTexture;
+uniform sampler2D scattererReconstructedCloud;   // a: how much shows through the clouds in front, as whatever mod draws them hands it to the game's sun flare (white: no clouds)
 in vec2 vs_TEXCOORD0;
 out vec4 SV_Target0;
 
@@ -44,6 +45,10 @@ void main()
         float depth = textureLod(_CameraDepthTexture, uv, 0.0).r;
         // (nothing near at all is at the very end of the depths: 1, or 0 where they run backwards)
         float open = _ShaftStage.y > 0.5 ? step(depth, 0.000001) : step(0.999999, depth);
+        // (A cloud stands in the sun's way as a tower does, however white it is itself: what lights the air is what comes past it and through it.
+        // Taken for sky until 2026-12-25, a white overcast was light where the sky was behind it and none where land was, and mountains
+        // hidden by kilometres of cloud stood in it as grey silhouettes.)
+        open *= clamp(textureLod(scattererReconstructedCloud, uv, 0.0).a, 0.0, 1.0);
         vec3 colour = textureLod(_ShaftScene, uv, 0.0).rgb;
         float light = dot(colour, vec3(0.2126, 0.7152, 0.0722));
         // (a few of the game's own pixels are not numbers at all: those are no light. What the number is made of is looked

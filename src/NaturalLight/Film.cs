@@ -278,6 +278,8 @@ namespace NaturalLight
 #endif
         /// <summary>How bright the brightest part of the view may come out in a cockpit (the windows), against 0.35 outside.</summary>
         internal static float CockpitBears = 1.4f;
+        /// <summary>(Since 0.15.1.) The same at the space centre: 2.2 until then, where a dark view by day was opened until its roads and roofs burnt out.</summary>
+        internal static float CentreBears = 0.7f;
 
         static bool InCockpit(Camera cam) => cam != null && InternalCamera.Instance != null && cam.gameObject == InternalCamera.Instance.gameObject;
 
@@ -753,12 +755,12 @@ namespace NaturalLight
                 float dark = Mathf.Max(0f, Mathf.Log(Middle / Mathf.Max(view, 1e-6f), 2f)) * 0.6f * follows;
                 float open = dark;
                 // (At the space centre, seen from above, the buildings have to be found to be clicked on, whatever lit windows
-                // and floodlights are in sight: there the bright things hold it back much less.)
+                // and floodlights are in sight: there the bright things hold it back less.)
                 // (And in a cockpit the windows are not a small bright thing in the dark but a good share of the view: a camera inside a
                 // cabin opens for the cabin and lets its windows go pale, which is how every picture taken inside a capsule or a cockpit
                 // by day looks. So there they may come to four times what is borne outside, which the film's shoulder rolls over into a
                 // pale glow with the view still in it.)
-                open = Mathf.Min(open, Mathf.Log((!HighLogic.LoadedSceneIsFlight ? 2.2f : InCockpit(metered) ? CockpitBears : 0.35f) / Mathf.Max(top, 1e-6f), 2f));
+                open = Mathf.Min(open, Mathf.Log((!HighLogic.LoadedSceneIsFlight ? CentreBears : InCockpit(metered) ? CockpitBears : 0.35f) / Mathf.Max(top, 1e-6f), 2f));
                 open = Mathf.Clamp(open, 0f, Daylight.Of(Daylight.EyeMost, 3.2f) * Mathf.Min(follows, 1.25f));
                 // In the light it closes: by two thirds of how bright what is in view is, and further for a view full of
                 // something much brighter than white (a flame from close to), until that is only twice white or so. By how

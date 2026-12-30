@@ -29,6 +29,7 @@ Shader "NaturalLight/Shafts"
             #define hlslcc_mtx4x4unity_MatrixV transpose(UNITY_MATRIX_V)
             #define SampleLod(S, uv, lod) S.SampleLevel(sampler##S, uv, lod)
             #define SampleFlat(S, uv) S.SampleLevel(sampler##S, uv, 0.0)
+            #define SampleMipped(S, uv) S.Sample(sampler##S, uv)
             #define SampleGradient(S, uv, dx, dy) S.SampleGrad(sampler##S, uv, dx, dy)
             #define Mod(x, y) ((x) - (y) * floor((x) / (y)))
             #define GreaterThan(a, b) ((a) > (b))
@@ -66,6 +67,7 @@ Shader "NaturalLight/Shafts"
             Texture2D _ShaftRays; SamplerState sampler_ShaftRays;     // the last go's work
             Texture2D _ShaftScene; SamplerState sampler_ShaftScene;     // the picture as the game has drawn it so far (handed over as it is, not kept by the material)
             Texture2D _CameraDepthTexture; SamplerState sampler_CameraDepthTexture;
+            Texture2D scattererReconstructedCloud; SamplerState samplerscattererReconstructedCloud;     // a: how much shows through the clouds in front, as whatever mod draws them hands it to the game's sun flare (white: no clouds)
 
             struct v2f
             {
@@ -110,6 +112,10 @@ Shader "NaturalLight/Shafts"
                     float depth = SampleLod(_CameraDepthTexture, uv, 0.0).r;
                     // (nothing near at all is at the very end of the depths: 1, or 0 where they run backwards)
                     float open = _ShaftStage.y > 0.5 ? step(depth, 0.000001) : step(0.999999, depth);
+                    // (A cloud stands in the sun's way as a tower does, however white it is itself: what lights the air is what comes past it and through it.
+                    // Taken for sky until 2026-12-25, a white overcast was light where the sky was behind it and none where land was, and mountains
+                    // hidden by kilometres of cloud stood in it as grey silhouettes.)
+                    open *= clamp(SampleLod(scattererReconstructedCloud, uv, 0.0).a, 0.0, 1.0);
                     float3 colour = SampleLod(_ShaftScene, uv, 0.0).rgb;
                     float light = dot(colour, float3(0.2126, 0.7152, 0.0722));
                     // (a few of the game's own pixels are not numbers at all: those are no light. What the number is made of is looked

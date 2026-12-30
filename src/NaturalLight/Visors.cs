@@ -80,8 +80,11 @@ namespace NaturalLight
             Camera eye = FlightCamera.fetch != null ? FlightCamera.fetch.mainCamera : null;
             if (!wanted || eye == null || GalaxyCubeControl.Instance == null || ScaledCamera.Instance == null || ScaledCamera.Instance.cam == null) { Show(false); Report = ""; return; }
 
-            // ---- whose visor: the kerbal outside nearest the camera, looked for twice a second
-            if (Time.unscaledTime - lookedAt > 0.5f || who == null || visor == null)
+            // ---- whose visor: the kerbal outside nearest the camera, looked for twice a second, and at once when the one there was
+            // has gone (until 2026-11-30 in every frame while there was none: every part of every craft was asked for a kerbal)
+            bool gone = !ReferenceEquals(who, null) && (who == null || visor == null);
+            if (gone) { who = null; visor = null; filled = false; face = 0; body.Clear(); }
+            if (gone || Time.unscaledTime - lookedAt > 0.5f)
             {
                 lookedAt = Time.unscaledTime;
                 Pick(eye);

@@ -46,7 +46,7 @@ namespace NaturalLight
     [KSPAddon(KSPAddon.Startup.FlightAndKSC, false)]
     public sealed class Daylight : MonoBehaviour
     {
-        public const string Version = "0.15.0";
+        public const string Version = "0.15.1";
 
         static Mod mod;
         /// <summary>The mod's page in Keystone's window: for the parts of the mod that have something to say on it.</summary>
@@ -54,7 +54,7 @@ namespace NaturalLight
         static Toggle on;
         static Slider sky, ground, dark, worlds, eyes, golden, shadows;
         static Choice through;
-        static Toggle fine, inside, rays;
+        static Toggle fine, steady, inside, rays;
         static Slider thrown;
         public static Toggle Engines, Floods, Filmed, Windows, Deep, Shafts, Smoke, Crew, Runway, Veil, LampBeams, RedLamps, NavLights, FarLit, FarCraft, Dusk, Reflections;
 
@@ -174,6 +174,7 @@ namespace NaturalLight
                 golden = mod.Slider("golden", "Low sun", 0.7f, 0f, 1f, "", 2, "A sinking sun is dimmed by the air, and the eye (like any camera) opens up to keep pace: so the last hour of sunlight is still strong, in its evening colour, and throws long clear shadows, instead of fading into grey. 0: no keeping pace, the sun simply dims.");
                 shadows = mod.Slider("shadows", "Depth of shadows", 1f, 0f, 1f, "", 2, "The game lets a quarter of the sunlight through every shadow, to keep its flat grey light from looking dead. With the sky and the ground lighting what is in shadow that is not needed: at 1 no sunlight comes through, and shadows are as dark (and, under a blue sky, as blue) as they are. 0: as the game has them.");
                 Fine(true);
+                steady = mod.Toggle("steady", "Steady shadows", true, "The game fits each band of its shadows afresh every frame round whatever in it takes shadows. So as the camera or a craft moves, the edges of shadows crawl, and by the space centre's flagpole a hard dark wedge that nothing throws comes and goes on the grass. This fits each band the steady way instead, as Scatterer's own shadow fix does, and every shadow holds still from frame to frame. In flight only.");
                 fine = mod.Toggle("fine", "Finer shadows up close", true, "The game keeps its finest shadows for whatever is near the camera, and with the camera drawn in close moves that fineness in with it: but only on Windows' Direct3D. This does the same on a Mac and on Linux, so that one part of a craft throws a clean shadow on another. (Left alone where Scatterer is set to handle shadows itself.)");
                 Fine(false);
                 mod.Heading("Other worlds");
@@ -429,6 +430,7 @@ namespace NaturalLight
             Cockpits.Lamps(false);
             Shader.SetGlobalVector(idWorld, Vector4.zero);
             if (haveSplit) { QualitySettings.shadowCascade4Split = itsSplit; haveSplit = false; }
+            if (haveFit) { QualitySettings.shadowProjection = itsFit; haveFit = false; }
             Camera.onPreCull -= Before;
             Camera.onPreRender -= Drawing;
 #if DEV
@@ -686,6 +688,7 @@ namespace NaturalLight
         {
             have = false;
             FineShadows();
+            SteadyShadows();
             if (!on || !Where(out CelestialBody body, out Vector3d place, out double height, out double above, out double latitude, out double longitude, out bool overWater))
             {
                 Near = false;
@@ -1166,6 +1169,34 @@ namespace NaturalLight
             // (never coarser than it was)
             split.x = Mathf.Min(split.x, itsSplit.x); split.y = Mathf.Min(split.y, itsSplit.y);
             QualitySettings.shadowCascade4Split = split;
+        }
+
+        ShadowProjection itsFit;
+        bool haveFit;
+
+        /// <summary>
+        /// The game draws its shadows in four bands by distance from the camera, and keeps Unity's "close fit": each band's
+        /// picture fitted afresh every frame round the things seen in it that take shadows. As the camera or a craft moves, the
+        /// pictures slide and change size, and the edges of shadows crawl. At the pad it does worse (TODO.md, 2026-11-22,
+        /// 23:1x-00:3x). The grass right of the flagpole, about 105 m off in the second band, reads the terrain's shadow in some
+        /// frames and not in others: a hard dark wedge that nothing above the grass throws. It goes when no terrain throws a
+        /// shadow, and when the terrain takes none itself, which changes only what the band is fitted round. A greater depth
+        /// bias, or the pad's own terrain patch throwing none, makes no difference. With the camera close to a craft on the pad,
+        /// close fit also lost the core's shadow on the grate and the grate bars' own.
+        /// Unity's "stable fit" (a ball round each band, its picture moved only by whole texels) has none of this, and holds
+        /// every shadow still. It is what Scatterer's "1.9+ Directx11 flickering shadows fix", on by default, sets, so with
+        /// Scatterer this changes nothing. In flight only; the fit found comes back at the space centre and when this is off.
+        /// </summary>
+        void SteadyShadows()
+        {
+            bool wanted = on && steady && HighLogic.LoadedSceneIsFlight;
+            if (!wanted)
+            {
+                if (haveFit) { QualitySettings.shadowProjection = itsFit; haveFit = false; }
+                return;
+            }
+            if (!haveFit) { itsFit = QualitySettings.shadowProjection; haveFit = true; }
+            if (QualitySettings.shadowProjection != ShadowProjection.StableFit) QualitySettings.shadowProjection = ShadowProjection.StableFit;
         }
 
         // ---------------------------------------------------------------- the light of other worlds
