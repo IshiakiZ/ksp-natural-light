@@ -2,7 +2,7 @@
 
 Light from the sky, the ground, engines and floodlights, with dark nights and a film look.
 
-![A launch at night](src/NaturalLight/img/natural-light-launch.webp)
+<picture><source type="image/avif" srcset="src/NaturalLight/img/natural-light-launch.avif"><img alt="A launch at night" src="src/NaturalLight/img/natural-light-launch.webp"></picture>
 
 **Download:** [0.15.1](https://github.com/IshiakiZ/ksp-natural-light/releases/latest) · [SpaceDock](https://spacedock.info/mod/4674)
 
@@ -21,7 +21,7 @@ Light from the sky, the ground, engines and floodlights, with dark nights and a 
 * With [Natural Weather](https://github.com/IshiakiZ/ksp-natural-weather), it gets darker under clouds
 * A film look with glow, and a camera that adjusts to bright and dark (needs TUFX)
 
-![The sun behind a rocket](src/NaturalLight/img/natural-light-shafts.webp)
+<picture><source type="image/avif" srcset="src/NaturalLight/img/natural-light-shafts.avif"><img alt="The sun behind a rocket" src="src/NaturalLight/img/natural-light-shafts.webp"></picture>
 
 *All eight of my mods are on, with Scatterer, EVE and TUFX.*
 
