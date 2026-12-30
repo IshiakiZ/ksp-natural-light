@@ -41,12 +41,12 @@ Put the `NaturalLight` folder in `GameData`, next to `Keystone`.
 
 ## Settings
 
-Press Alt+K. You can turn every part down or off. [What each one does](https://github.com/IshiakiZ/ksp-natural-light/wiki/Settings)
+Press Alt+K to turn any part of it down or off, and the wiki says [what each one does](https://github.com/IshiakiZ/ksp-natural-light/wiki/Settings).
 
 ## Good to know
 
-* I can only test on one PC: Windows 11 with an RTX 4080 Super. Tell me how it runs on yours.
-* Nights are dark. Raise "Minimum light" if it's too much.
+* I can only test on one PC (Windows 11 with an RTX 4080 Super), so tell me how it runs on yours.
+* Nights are dark, so raise "Minimum light" if it's too much.
 * Don't use it with PlanetShine or other mods that change the ambient light.
 * If your TUFX profile has strong colors of its own, turn off one of the two.
 
@@ -58,4 +58,4 @@ More in the [wiki](https://github.com/IshiakiZ/ksp-natural-light/wiki).
 
 ## License
 
-[CC BY 4.0](LICENSE). Use it, change it and share it, as long as you credit Ishiaki and link back here.
+[CC BY 4.0](LICENSE): use it, change it and share it, as long as you credit Ishiaki and link back here.
