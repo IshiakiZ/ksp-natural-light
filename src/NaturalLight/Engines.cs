@@ -38,6 +38,7 @@ namespace NaturalLight
             public float Power;             // kilonewtons, weighted by how brightly the fuel burns
             public Color Tint;
             public float Side;              // (to tell two alike apart the same way every frame)
+            public float Air;               // how much of its light is left in air so thin (see want, below)
             public Transform Ride;          // the model of the first engine's part, which its lamps hang from (see Hang)
         }
 
@@ -114,13 +115,16 @@ namespace NaturalLight
         /// <summary>What each engine burns, as Keystone reads it for the flames and the smoke (its propellants' names, a config's
         /// word, the game's own engines' table), asked once for each engine. Since 2026-12-23: until then the game's own names
         /// exactly, and an engine burning another mod's fuel with liquid oxygen lit what was round it as a nuclear engine does.</summary>
-        readonly Dictionary<ModuleEngines, Keystone.Fuel> burns = new Dictionary<ModuleEngines, Keystone.Fuel>();
+        /// (Since 2026-12-27 asked again when its propellants are others: a part switched in flight, see Rocket Smoke's Takes.)
+        readonly Dictionary<ModuleEngines, KeyValuePair<int, Keystone.Fuel>> burns = new Dictionary<ModuleEngines, KeyValuePair<int, Keystone.Fuel>>();
 
         Color TintOf(ModuleEngines engine, out float bright)
         {
             bool xenon = false, air = false;
+            int takes = 17;
             foreach (Propellant p in engine.propellants)
             {
+                takes = unchecked(takes * 31 + p.id);
                 Keystone.Stuff s = Keystone.Propellants.What(p.name);
                 if (s == Keystone.Stuff.Electric) xenon = true;
                 else if (s == Keystone.Stuff.Air) air = true;
@@ -128,9 +132,9 @@ namespace NaturalLight
             bright = 1f;
             if (xenon) { bright = 0.5f; return new Color(0.45f, 0.8f, 1f); }                    // the blue of an ion engine
             if (air) { bright = 0.45f; return new Color(1f, 0.62f, 0.32f); }                    // a jet: little to see without its afterburner
-            if (!burns.TryGetValue(engine, out Keystone.Fuel fuel))
-                burns[engine] = fuel = Keystone.Engines.Burns(engine, engine.part != null && engine.part.partInfo != null ? engine.part.partInfo.name : null);
-            switch (fuel)
+            if (!burns.TryGetValue(engine, out KeyValuePair<int, Keystone.Fuel> fuel) || fuel.Key != takes)
+                burns[engine] = fuel = new KeyValuePair<int, Keystone.Fuel>(takes, Keystone.Engines.Burns(engine, engine.part != null && engine.part.partInfo != null ? engine.part.partInfo.name : null));
+            switch (fuel.Value)
             {
                 case Keystone.Fuel.Solid: bright = 1.25f; return new Color(1f, 0.84f, 0.58f);      // white-hot and smoky
                 case Keystone.Fuel.Mono: bright = 0.6f; return new Color(1f, 0.92f, 0.78f);
@@ -236,7 +240,7 @@ namespace NaturalLight
                     // Engines within a few metres of one another share a flame.
                     Group mine = null;
                     foreach (Group g in groups) if ((g.At - at).sqrMagnitude < 6f * 6f) { mine = g; break; }
-                    if (mine == null) groups.Add(new Group { At = at, Along = along, Power = power, Tint = tint, Side = Vector3.Dot(at - frame.position, frame.right) + 0.37f * Vector3.Dot(at - frame.position, frame.forward), Ride = e.part.transform.Find("model") });
+                    if (mine == null) groups.Add(new Group { At = at, Along = along, Power = power, Tint = tint, Air = 0.35f + 0.65f * Mathf.Clamp01(e.vessel != null ? (float)e.vessel.staticPressurekPa / 50.66f : 1f), Side = Vector3.Dot(at - frame.position, frame.right) + 0.37f * Vector3.Dot(at - frame.position, frame.forward), Ride = e.part.transform.Find("model") });
                     else
                     {
                         float share = power / (mine.Power + power);
@@ -272,7 +276,9 @@ namespace NaturalLight
             {
                 Group g = n < groups.Count ? groups[n] : null;
                 // How bright: a small engine a gentle glow, a big one enough to light the whole pad. (It comes and goes over a moment.)
-                float want = g != null ? Mathf.Clamp(0.5f + Mathf.Sqrt(g.Power) / 22f, 0.5f, 3f) * strength : 0f;
+                // (In thin air and out of it the flame spreads wide, burns no further with the air and cools: a third of its light is left, as
+                // the Engine Flames mod has it. Until 2026-12-28 it was whole there, and a rocket over Minmus at noon bleached the ice.)
+                float want = g != null ? Mathf.Clamp(0.5f + Mathf.Sqrt(g.Power) / 22f, 0.5f, 3f) * strength * g.Air : 0f;
                 float was = shown[n];
                 shown[n] = Mathf.MoveTowards(shown[n], want, Mathf.Min(Time.unscaledDeltaTime, 0.1f) * 6f * Mathf.Max(want, shown[n], 0.5f));
                 if (shown[n] <= 0.01f || g == null)

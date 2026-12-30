@@ -28,7 +28,7 @@ namespace NaturalLight
     /// the see-through things in the clouds' turn, just before them (see Lay). Packed for the game's OpenGL (Macs and Linux)
     /// and built for Direct3D (Windows) by tools/unityshaders/windows.py.
     /// </summary>
-    [KSPAddon(KSPAddon.Startup.Flight, false)]
+    [KSPAddon(KSPAddon.Startup.FlightAndKSC, false)]
     public sealed class WeatherVeil : MonoBehaviour
     {
         public static string Report = "";
@@ -149,6 +149,7 @@ namespace NaturalLight
             if (laying != null) Destroy(laying);
             if (layNothing != null) Destroy(layNothing);
             if (sheet != null) Destroy(sheet);
+            Shader.SetGlobalVector(idHandAir, Vector4.zero);
             Report = "";
         }
 
@@ -161,6 +162,22 @@ namespace NaturalLight
             }
             if (on.Laid) { layingFor = null; if (laying != null) laying.SetActive(false); }
             on.Cam = null; on.AskedDepth = false; on.Laid = false;
+        }
+
+        // (The shading painted on the space center's buildings, their decals, is drawn by the game among the see-through things, after this: in rain
+        // and in fog it stood out of the grey, black slits and flutes on the Vehicle Assembly Building and the towers. Drawn right after what is
+        // solid, on which it lies, it is under the weather like the walls themselves. Not under deferred shading, where another mod draws them. 2026-12-29.)
+        static readonly string[] painted = { "KSP/Scenery/Decal/Multiply", "KSP/Scenery/Decal/Blended", "KSP/Scenery/Unlit/Transparent" };
+        const int PaintedQueue = 2470;
+        bool paintedUnder;
+        static void PaintedUnder()
+        {
+            var theirs = new System.Collections.Generic.HashSet<Shader>();
+            foreach (string name in painted) { Shader s = Shader.Find(name); if (s != null) theirs.Add(s); }
+            int n = 0;
+            foreach (Material m in Resources.FindObjectsOfTypeAll<Material>())
+                if (m != null && m.renderQueue == 3000 && theirs.Contains(m.shader)) { m.renderQueue = PaintedQueue; n++; }
+            if (n > 0) Kit.Log("Natural Light", n + " painted materials of the buildings are drawn under the weather");
         }
 
         static Camera Named(string name)
@@ -200,6 +217,7 @@ namespace NaturalLight
                 return;
             }
             if (sheet == null) sheet = OwnShader.Sheet();
+            if (!paintedUnder && main.actualRenderingPath != RenderingPath.DeferredShading) { paintedUnder = true; PaintedUnder(); }
             Vector3d at = (Vector3d)main.transform.position;
             double alt = body.GetAltitude(at);
             Vector3 up = ((Vector3)(at - body.position)).normalized;
@@ -242,6 +260,10 @@ namespace NaturalLight
             {
                 Color ground = Daylight.GroundNow.linear;
                 float white = Mathf.Clamp01((ground.r + ground.g + ground.b) / 3f);
+                // (By the whole of the deck where the weather mod has measured it all round (Keystone's Weather.Round), as bright as it is drawn. The low sky
+                // alone is a deck's darkest part, a third of what it is overhead: by that, the haze stood darker than the light in it, and a white
+                // cloud of smoke in the rain glared before it. 2026-12-28.)
+                if (Daylight.RoundNow > 0f && !deckMissing) deckLight = Color.Lerp(deckLight, Daylight.CloudsMean * Keystone.Weather.CloudsShown, Daylight.RoundNow);
                 around = Color.Lerp(around, deckLight * (0.5f * (1f + white)), decked);
             }
             // ---- and a flash of lightning's, while it lasts: the rain, snow or fog round the camera lights up with it, as much
@@ -415,7 +437,9 @@ namespace NaturalLight
             float alt = (float)body.GetAltitude((Vector3d)camera);
             coverOver = 1f - Open(h.Low, alt) * Open(h.Middle, alt) * Open(h.High, alt);
             // (what the air takes on a clear day, thirty kilometres or so to lose a hill in, is drawn already by the game and Scatterer)
-            sigma = Mathf.Max(0f, 3.912f / Mathf.Max(h.Seeing, 30f) - 3.912f / 30000f);
+            // (the space center is where buildings are picked, from a kilometre and more: a cloudburst or a fog left nothing of it to pick. There one always sees five kilometres: 2026-12-29)
+            float seeing = HighLogic.LoadedScene == GameScenes.SPACECENTER ? Mathf.Max(h.Seeing, 5000f) : h.Seeing;
+            sigma = Mathf.Max(0f, 3.912f / Mathf.Max(seeing, 30f) - 3.912f / 30000f);
             double ground = body.TerrainAltitude(lat, lon, true);
             if (body.ocean && ground < 0.0) ground = 0.0;
             float g = (float)ground;

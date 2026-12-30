@@ -61,7 +61,14 @@ namespace NaturalLight
             private set { inLight = value; Shader.SetGlobalFloat(idDayEye, value); }
         }
         static float inLight;
-        static readonly int idDayEye = Shader.PropertyToID("_NaturalLightDayEye");
+        static readonly int idDayEye = Shader.PropertyToID("_NaturalLightDayEye"), idFilm = Shader.PropertyToID("_NaturalLightFilm");
+
+        /// <summary>
+        /// How the film develops the scene, said to every shader and mod (_NaturalLightFilm: x 1 where it does, y its exposure in stops, z its
+        /// contrast, w its curve): what lays something of its own on the finished picture, as Volumetric Explosions does its smoke, can then
+        /// bring a light of the scene's to where the scene itself shows it. All nought where no film is at work.
+        /// </summary>
+        static void Say(Grade g, bool wide) => Shader.SetGlobalVector(idFilm, wide ? new Vector4(1f, g.exposure, g.contrast, g.curve) : Vector4.zero);
 
         const float Middle = 0.26f;         // a view this bright (as light) is left as it is
 
@@ -93,6 +100,7 @@ namespace NaturalLight
             Unhook();
             Report = "";
             InLight = 0f;
+            Say(Grade.None, false);
         }
 
         void Unhook()
@@ -714,6 +722,7 @@ namespace NaturalLight
                 // (no film, or none wanted: the eye's opening for cloud is had in the light itself, by day, and nothing else of it)
                 string why = Wanted ? "Film look: " + Film.WhyNot : "";
                 Opened = 0f; Stars(1f, true);
+                Say(Grade.None, false);
                 if (LightEye()) { Report = (why.Length > 0 ? why + " " : "") + lightEyeSaid; return; }
                 if (metered != null) Unhook();
                 Report = why;
@@ -755,7 +764,8 @@ namespace NaturalLight
                 float dark = Mathf.Max(0f, Mathf.Log(Middle / Mathf.Max(view, 1e-6f), 2f)) * 0.6f * follows;
                 float open = dark;
                 // (At the space centre, seen from above, the buildings have to be found to be clicked on, whatever lit windows
-                // and floodlights are in sight: there the bright things hold it back less.)
+                // and floodlights are in sight: there the bright things hold it back less. Three times less until 2026-12-29: the
+                // lawns were as green as by day under a black sky, and every lit window a floodlight.)
                 // (And in a cockpit the windows are not a small bright thing in the dark but a good share of the view: a camera inside a
                 // cabin opens for the cabin and lets its windows go pale, which is how every picture taken inside a capsule or a cockpit
                 // by day looks. So there they may come to four times what is borne outside, which the film's shoulder rolls over into a
@@ -817,6 +827,7 @@ namespace NaturalLight
 
             Grade grade = Look(film, eye, Daylight.Air);
             Film.Ask("Natural Light", grade);
+            Say(grade, film.Wide);
 
             Report = "Film look by " + film.Name + (film.Wide ? "" : " (the game is not keeping more than white in its picture: switch \"hdr\" on in the TUFX profile for the film curve and the glow to have anything to work on)")
                 + (float.IsNaN(view) ? "." : ": the view " + Mathf.LinearToGammaSpace(view).ToString("F2") + " bright (" + Mathf.RoundToInt(100f * filled) + "% of it not black, its brightest part " + Mathf.LinearToGammaSpace(top).ToString("F2") + (sunIn.z > 0f && topAway < top * 0.98f ? ", " + Mathf.LinearToGammaSpace(topAway).ToString("F2") + " but for the sun" : "") + "); the eye " + (eye >= 0f ? "+" : "") + eye.ToString("F1") + " stops" + (stars < 0.97f ? ", the stars at " + Mathf.RoundToInt(100f * stars) + "%" : "") + ".");
@@ -833,22 +844,12 @@ namespace NaturalLight
     {
         void Awake() { Daylight.Setup(); }
 
-        void OnDestroy() { if (Daylight.Page != null && Daylight.Page.Panel == Readout) Daylight.Page.Panel = null; }
-
-        string said = "";
-
-        void Readout() { GUILayout.Label(said, Host.Small); }
-
         void LateUpdate()
         {
             bool wanted = Daylight.On && Daylight.Filmed != null && Daylight.Filmed;
             IFilm film = wanted ? Film.Best : null;
-            if (Daylight.Page != null && Daylight.Page.Panel == null) Daylight.Page.Panel = Readout;
-            if (!wanted) { said = "In the editors the mod is the film look alone, and that is switched off."; return; }
-            if (film == null) { said = "In the editors the mod is the film look alone. " + Film.WhyNot; return; }
+            if (film == null) return;
             Film.Ask("Natural Light", FilmLook.Look(film, 0f, 0f));
-            said = "In the editors the mod is the film look alone (by " + film.Name + "): the lights and the eye are for flight and the space centre."
-                + (film.Wide ? "" : " The game is not keeping more than white in its picture here: switch \"hdr\" on in the TUFX profile for the editor.");
         }
     }
 }

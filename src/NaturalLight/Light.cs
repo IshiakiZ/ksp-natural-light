@@ -46,7 +46,7 @@ namespace NaturalLight
     [KSPAddon(KSPAddon.Startup.FlightAndKSC, false)]
     public sealed class Daylight : MonoBehaviour
     {
-        public const string Version = "0.15.1";
+        public const string Version = "0.15.2";
 
         static Mod mod;
         /// <summary>The mod's page in Keystone's window: for the parts of the mod that have something to say on it.</summary>
@@ -153,75 +153,75 @@ namespace NaturalLight
         {
             if (mod == null || Kit.Find("Natural Light") != mod)
             {
-                mod = Kit.Register("Natural Light", Version, "Light as it really falls: from the sky and the ground in their own colours, from the other worlds in the sky, from a low sun that stays golden, from the flame of an engine and from floodlights at the launch sites by night, instead of from the sun and one flat grey alone.");
-                on = mod.Toggle("on", "Natural light", true, "Off: the game's own light again, all of it: one flat grey for whatever the sun does not reach, and no light from engines or at launch sites.");
-                sky = mod.Slider("sky", "Sky light", 1f, 0f, 2.5f, "", 2, "How strongly the sky lights what faces it. Only where there is air, and by day.");
-                ground = mod.Slider("ground", "Ground light", 1f, 0f, 2.5f, "", 2, "How strongly the ground, or the planet below, lights what faces it: in the ground's own colour, and only where the sun is on that ground.");
+                mod = Kit.Register("Natural Light", Version, "Realistic light from the sky, ground, planets and engines.");
+                on = mod.Toggle("on", "Natural light", true);
+                sky = mod.Slider("sky", "Sky light", 1f, 0f, 2.5f, "", 2);
+                ground = mod.Slider("ground", "Ground light", 1f, 0f, 2.5f, "", 2);
                 Fine(true);
-                dark = mod.Slider("dark", "Darkest", 0.045f, 0f, 0.25f, "", 3, "The least light there ever is, so that the night side is dark but not black. The game's own flat light is 0.06 in space and 0.24 in air, by night as by day: raise this towards that if nights are too dark to fly in.");
-                rays = mod.Toggle("rays", "Light found by rays", true, "Rays are cast from the craft in every direction, to find what is round it: a hangar wall, a crater's side, an overhang. The sky then lights the craft only from where it can be seen, and whatever the rays find lights it from there, in its own colour, as brightly as the sun and the sky are on it (a second ray, towards the sun, says whether it is in shadow: the craft's own shadow included). Near the ground only.");
-                thrown = mod.Slider("thrown", "Light thrown back", 1f, 0f, 2.5f, "", 2, "How strongly what the rays find lights the craft.");
+                dark = mod.Slider("dark", "Minimum light", 0.045f, 0f, 0.25f, "", 3, "Raise it if nights are too dark");
+                rays = mod.Toggle("rays", "Bounced light", true);
+                thrown = mod.Slider("thrown", "Bounce strength", 1f, 0f, 2.5f, "", 2);
                 Fine(false);
-                inside = mod.Toggle("inside", "Inside the craft too", true, "The cockpit, and the crew's portraits, lit from its windows by whatever they look at (the sky, the planet below, a sunset), with the light the walls throw back, instead of by the game's one flat grey; the game's own sun in the cabin dimmed by the clouds and reddened at sunset as the sun outside is. In a planet's shadow the crew sit in a dim cabin, as the craft they are in sits in the dark.");
-                mod.Heading("The sun");
+                inside = mod.Toggle("inside", "Cockpit light", true);
+                mod.Heading("Sun");
                 Fine(true);
-                through = mod.Choice("through", "Sun through air", 0, new[] { "if nothing else does", "always", "never" }, "A low sun shines through far more air than a high one, and comes out dimmer and redder (or, through Duna's dust, bluer). Scatterer does this already where it is installed and set to: 'if nothing else does' leaves it to Scatterer then.");
+                through = mod.Choice("through", "Red sunsets", 0, new[] { "auto", "always", "never" }, "Auto leaves this to Scatterer");
                 Fine(false);
-                Shafts = mod.Toggle("shafts", "Shafts of sunlight", true, "With the sun in view and something in front of it, a tower, a rocket, the edge of a cloud, its light comes round in shafts through the air. Only where there is air. (A shader of the mod's own, packed for the game's OpenGL on a Mac or Linux and built for Direct3D on Windows.)");
-                ShaftLight = mod.Slider("shaftlight", "How strong", 1f, 0f, 3f, "", 2, "How strongly the shafts show.");
+                Shafts = mod.Toggle("shafts", "God rays", true);
+                ShaftLight = mod.Slider("shaftlight", "God ray strength", 1f, 0f, 3f, "", 2);
                 try { Faster(mod); } catch (Exception) { }     // (what "every mod set for speed" sets here; not with a Keystone older than 0.9.0)
-                Veil = mod.Toggle("veil", "Rain, snow, fog and dust in the air", true, "With a weather mod installed (Natural Weather), what is in the air veils the distance as it does: the far side of the pad greys out in rain, the hills whiten in snow, fog swallows everything past a hundred metres, a dust storm on Duna is an ochre murk. As far as the weather says one can see, lit as the sky and the ground light it, and brighter towards the sun where the sun is out. (A shader of the mod's own, packed for the game's OpenGL on a Mac or Linux and built for Direct3D on Windows.)");
-                golden = mod.Slider("golden", "Low sun", 0.7f, 0f, 1f, "", 2, "A sinking sun is dimmed by the air, and the eye (like any camera) opens up to keep pace: so the last hour of sunlight is still strong, in its evening colour, and throws long clear shadows, instead of fading into grey. 0: no keeping pace, the sun simply dims.");
-                shadows = mod.Slider("shadows", "Depth of shadows", 1f, 0f, 1f, "", 2, "The game lets a quarter of the sunlight through every shadow, to keep its flat grey light from looking dead. With the sky and the ground lighting what is in shadow that is not needed: at 1 no sunlight comes through, and shadows are as dark (and, under a blue sky, as blue) as they are. 0: as the game has them.");
+                Veil = mod.Toggle("veil", "Fog, rain and dust haze", true, "Needs Natural Weather");
+                golden = mod.Slider("golden", "Golden hour", 0.7f, 0f, 1f, "", 2);
+                shadows = mod.Slider("shadows", "Shadow darkness", 1f, 0f, 1f, "", 2);
                 Fine(true);
-                steady = mod.Toggle("steady", "Steady shadows", true, "The game fits each band of its shadows afresh every frame round whatever in it takes shadows. So as the camera or a craft moves, the edges of shadows crawl, and by the space centre's flagpole a hard dark wedge that nothing throws comes and goes on the grass. This fits each band the steady way instead, as Scatterer's own shadow fix does, and every shadow holds still from frame to frame. In flight only.");
-                fine = mod.Toggle("fine", "Finer shadows up close", true, "The game keeps its finest shadows for whatever is near the camera, and with the camera drawn in close moves that fineness in with it: but only on Windows' Direct3D. This does the same on a Mac and on Linux, so that one part of a craft throws a clean shadow on another. (Left alone where Scatterer is set to handle shadows itself.)");
+                steady = mod.Toggle("steady", "Steady shadows", true);
+                fine = mod.Toggle("fine", "Sharper shadows up close", true);
                 Fine(false);
-                mod.Heading("Other worlds");
-                worlds = mod.Slider("worlds", "Light of other worlds", 1f, 0f, 3f, "", 2, "Every world in the sky throws back sunlight: the Mun over Kerbin by night, Kerbin over the Mun, Jool over its moons. Each lights the craft from its own side, in its own colour, by how much of it is lit and how large it stands.");
-                eyes = mod.Slider("eyes", "Night eyes", 1f, 0f, 2f, "", 2, "In the dark the eye opens up, and moonlight that is a hundred-thousandth of daylight is enough to see by. How far it does so here: 0 shows other worlds' light as weak as it truly is (next to nothing), 1 makes a full Mun enough to fly by.");
-                FarLit = mod.Toggle("farlights", "Far worlds as points of light", true, "A world too far off for the game to draw (smaller than a dot of the screen) is still in the sky: a point of light as bright as it really is, by its size, its colour, how much of its lit side is turned this way and how far it and the sun are. From Kerbin by night Jool and Duna outshine every star and Eve near its brightest outshines them all; they come out at dusk before the stars do, are dimmed and reddened low down, and are put out by daylight as the stars are. Zoomed in, the game's own drawing of a world takes over. (The idea is Distant Object Enhancement's.)");
-                FarCraft = mod.Toggle("farcraft", "Far craft as points of light", true, "Craft too far off to be drawn, in orbit or in the air, catch the sun as points of light: after sunset at the space centre a craft in a low orbit crosses the sky as a moving star and goes out as it passes into Kerbin's shadow. Bright by the size of the craft. With far worlds as points of light only.");
+                mod.Heading("Planets");
+                worlds = mod.Slider("worlds", "Planet and moon light", 1f, 0f, 3f, "", 2);
+                eyes = mod.Slider("eyes", "Night vision", 1f, 0f, 2f, "", 2);
+                FarLit = mod.Toggle("farlights", "Distant planets as dots", true);
+                FarCraft = mod.Toggle("farcraft", "Distant craft as dots", true);
                 mod.Heading("Engines");
-                Engines = mod.Toggle("engines", "Engine light", true, "A running engine lights what is round it: the craft, the pad, the ground it is landing on.");
-                EngineLight = mod.Slider("enginelight", "How bright", 1f, 0.2f, 3f, "", 2, "How strongly engines light their surroundings.");
-                Smoke = mod.Toggle("smoke", "Smoke takes the light", true, "The game draws its smoke as bright at midnight as at noon. With this, an engine's trail and the cloud at a launch are as bright as the light on them: gold at sunrise, dark at night but for the glow of the flame and the launch site's floodlights. By day as the game has it.");
-                mod.Heading("Lamps");
-                LampBeams = mod.Toggle("lampbeams", "Lamps' beams in fog and rain", true, "A craft's spotlights show their beams where the air is thick with fog, rain, snow or dust, as a car's headlights do in fog; by night most, by day hardly at all, and not in clean air.");
-                NavLights = mod.Toggle("navlights", "Aeroplanes' lights", true, "A winged craft shows what every aeroplane does: red and green lights at its wingtips and a white one at its tail by night, a flashing red beacon on top, and white strobes flashing at the wingtips whenever it rolls or flies, which light the wing round them.");
-                mod.Heading("Launch sites");
-                Floods = mod.Toggle("floods", "Floodlights by night", true, "Launch pads and runways are lit by night, as real ones are: a ring of floodlights on the ground round where a craft is rolled out, which come on as the sun goes down.");
-                FloodLight = mod.Slider("floodlight", "How bright", 1f, 0.2f, 2.5f, "", 2, "How strongly the floodlights light the craft and the ground.");
-                Beams = mod.Slider("beams", "Beams in the air", 1f, 0f, 3f, "", 2, "The floodlights' beams seen in the night air, slanting up over the site. 0: none.");
-                RedLamps = mod.Toggle("redlamps", "Red lamps on tall buildings", true, "By night the space centre's tall buildings carry red lamps at their tops, as anything tall enough to be in an aircraft's way does: steady at the corners of a wide roof, flashing on the tallest.");
-                Runway = mod.Toggle("runway", "Runway lamps light the ground", true, "The rows of lamps along the runway, and its big lamps at the corners, throw their light on the concrete and the grass round each one, and on whatever stands or rolls past them. They come on with the game's own lamps at dusk.");
-                RunwayLight = mod.Slider("runwaylight", "How bright", 1f, 0.2f, 3f, "", 2, "How strongly the runway's lamps light the ground round them.");
-                Windows = mod.Toggle("windows", "Light from windows", true, "The lit windows of the space centre's buildings throw their light on the ground in front of them: as wide as the windows, further out the higher they are, brighter the more of the wall is glass. Where the windows are is found on the buildings themselves.");
-                WindowLight = mod.Slider("windowlight", "How bright", 1f, 0.2f, 3f, "", 2, "How strongly the windows light the ground.");
+                Engines = mod.Toggle("engines", "Engine light", true);
+                EngineLight = mod.Slider("enginelight", "Brightness", 1f, 0.2f, 3f, "", 2);
+                Smoke = mod.Toggle("smoke", "Light on smoke", true);
+                mod.Heading("Craft lights");
+                LampBeams = mod.Toggle("lampbeams", "Beams in fog and rain", true);
+                NavLights = mod.Toggle("navlights", "Plane lights", true);
+                mod.Heading("Space center");
+                Floods = mod.Toggle("floods", "Floodlights at night", true);
+                FloodLight = mod.Slider("floodlight", "Brightness", 1f, 0.2f, 2.5f, "", 2);
+                Beams = mod.Slider("beams", "Floodlight beams", 1f, 0f, 3f, "", 2);
+                RedLamps = mod.Toggle("redlamps", "Red lamps on tall buildings", true);
+                Runway = mod.Toggle("runway", "Runway lights", true);
+                RunwayLight = mod.Slider("runwaylight", "Brightness", 1f, 0.2f, 3f, "", 2);
+                Windows = mod.Toggle("windows", "Light from windows", true);
+                WindowLight = mod.Slider("windowlight", "Brightness", 1f, 0.2f, 3f, "", 2);
                 mod.Heading("Kerbals");
-                Reflections = mod.Toggle("visors", "Visors mirror what is round them", true, "A kerbal's visor is a curved mirror with the world in it, as in every photograph of anyone in a spacesuit: the ground, the craft beside them, the sky, the planet below. Drawn from the head of the kerbal nearest the camera, a face of a cube a frame. Off: the visor as the game has it (with the game's own reflections setting, the ground and the planets only).");
-                mod.Heading("In the buildings");
-                Crew = mod.Toggle("crew", "The ground crew stand in the light they are in", true, "In the assembly building and the hangar the game draws the ground crew and their trucks as bright in the darkest corner as under a floodlight, and the rocket's shadow passes over them without touching them. With this each is as bright as the floor it is on, and darkens in the rocket's shadow as the floor does.");
-                mod.Heading("Deep sky");
-                Deep = mod.Toggle("deep", "Nebulae and a deeper sky", true, "Nebulae, a faint glow along the band of the galaxy, a few far galaxies and some hundreds of brighter coloured stars, laid over the game's own sky of stars. Space stays mostly black. It is all worked out from noise when the game starts (about a second, on the side), and sits on the band of whatever sky is installed.");
-                SkyGlow = mod.Slider("skyglow", "How bright", 1f, 0f, 3f, "", 2, "How strongly the deep sky shows.");
+                Reflections = mod.Toggle("visors", "Visor reflections", true);
+                mod.Heading("VAB and hangar");
+                Crew = mod.Toggle("crew", "Light on the ground crew", true);
+                mod.Heading("Stars");
+                Deep = mod.Toggle("deep", "Nebulae and galaxies", true);
+                SkyGlow = mod.Slider("skyglow", "Brightness", 1f, 0f, 3f, "", 2);
                 Fine(true);
-                SkySeed = mod.Slider("skyseed", "Which sky", 7f, 1f, 60f, "", 0, "Another number, another sky: different nebulae in different places.");
+                SkySeed = mod.Slider("skyseed", "Sky seed", 7f, 1f, 60f, "", 0);
                 Fine(false);
-                Dusk = mod.Toggle("dusk", "Stars come out at dusk", true, "The game hides its stars in air until the sun is far below the horizon and then lets them all out at once, and keeps them dim all night. Here they come out as the sky darkens, the brightest a few minutes after sunset and the faintest at full night, and at night they are as bright as clean air lets them be. Sooner in thin air (Duna), later in thick (Eve). Far worlds and craft come out with them.");
+                Dusk = mod.Toggle("dusk", "Stars appear at dusk", true);
                 mod.Heading("Film");
-                Filmed = mod.Toggle("film", "Film look", true, "The picture developed as a film camera's would be. The game cuts off flat whatever is brighter than white; film lets it roll over into a glow. Contrast is stronger, with the colours left as the light makes them; creases and the places where things meet are darker, and the camera's eye opens and closes with how bright the view is. It is done by the TUFX mod's post-processing, and does nothing where TUFX is not installed (but for the eye's opening under cloud, which is then had in the light itself: see The camera's eye).");
-                Punch = mod.Slider("punch", "Contrast and colour", 1f, 0f, 2f, "", 2, "How strong the film's contrast is. At 1 the colours are left as the light makes them; above 1 colour is added as well, for a stronger look. 0: the film curve alone.");
-                Glow = mod.Slider("glow", "Glow", 1f, 0f, 2f, "", 2, "The glow round whatever is very bright: a flame, a lamp, sunlight on white paint.");
-                Eye = mod.Slider("eye", "The camera's eye", 1f, 0f, 2f, "", 2, "The exposure follows the view, as an eye or a camera does. In the dark it opens, slowly, and what could not be seen can be (up to three stops, nine times the light). In the light it closes. And it opens no further than the brightest thing in view can bear: with a floodlit rocket or a sunlit planet in sight, everything dark stays dark, stars included. Under cloud (with a weather mod) it opens for the light the clouds take, two or three stops, as a camera's meter does however bright the sky; without TUFX that much of it is still had, by day: the sky's light and the weather mod's clouds are made as much brighter as the eye would open. 0: one exposure always.");
+                Filmed = mod.Toggle("film", "Film look", true, "Needs TUFX");
+                Punch = mod.Slider("punch", "Contrast", 1f, 0f, 2f, "", 2);
+                Glow = mod.Slider("glow", "Bloom", 1f, 0f, 2f, "", 2);
+                Eye = mod.Slider("eye", "Auto exposure", 1f, 0f, 2f, "", 2);
                 Fine(true);
-                EyeOpens = mod.Slider("eyeopens", "The eye opens by", 0.45f, 0.05f, 3f, " stops a second", 2, "How fast the camera's eye opens in the dark: slowly, as eyes do, coming out of the light.");
-                EyeCloses = mod.Slider("eyecloses", "The eye closes by", 3f, 0.3f, 12f, " stops a second", 1, "How fast the camera's eye closes down in the light.");
-                EyeMost = mod.Slider("eyemost", "Opened at most by", 3.2f, 0.5f, 6f, " stops", 1, "How far the camera's eye may open in the dark at the most (3 stops is eight times the light), with the camera's eye at 1.");
+                EyeOpens = mod.Slider("eyeopens", "Brighten speed", 0.45f, 0.05f, 3f, " stops/s", 2);
+                EyeCloses = mod.Slider("eyecloses", "Darken speed", 3f, 0.3f, 12f, " stops/s", 1);
+                EyeMost = mod.Slider("eyemost", "Max brightening", 3.2f, 0.5f, 6f, " stops", 1);
                 Fine(false);
-                Grain = mod.Slider("grain", "Grain in the dark", 1f, 0f, 4f, "", 2, "A picture pushed to see in the dark is a little grainy, as film pushed that far is. It is faint as installed. 0: none.");
-                Creases = mod.Slider("creases", "Creases", 1f, 0f, 2f, "", 2, "The darkening of creases and of where one thing meets another, which makes a craft look solid. 0: none of this mod's (the TUFX profile's own, if it has any, stays).");
-                Marks = mod.Slider("marks", "Lens marks", 1f, 0f, 2f, "", 2, "Slightly darker corners and a trace of colour fringing towards them, as every real lens has.");
+                Grain = mod.Slider("grain", "Night grain", 1f, 0f, 4f, "", 2);
+                Creases = mod.Slider("creases", "Ambient occlusion", 1f, 0f, 2f, "", 2);
+                Marks = mod.Slider("marks", "Vignette", 1f, 0f, 2f, "", 2);
             }
         }
 
@@ -244,7 +244,6 @@ namespace NaturalLight
         {
             Setup();
             running = this;
-            mod.Panel = Readout;
             Camera.onPreCull += Before;
             Camera.onPreRender += Drawing;
 #if DEV
@@ -438,13 +437,8 @@ namespace NaturalLight
 #endif
             if (changed) RenderSettings.ambientMode = itsMode;
             changed = false;
+            SkyFill.LeaveAll();
             if (running == this) running = null;
-            if (mod != null && mod.Panel == Readout) mod.Panel = null;
-        }
-
-        void Readout()
-        {
-            GUILayout.Label(report + (EngineLamps.Report.Length > 0 ? "\n" + EngineLamps.Report : "") + (Floodlights.Report.Length > 0 ? "\n" + Floodlights.Report : "") + (RunwayLamps.Report.Length > 0 ? "\n" + RunwayLamps.Report : "") + (Surroundings.Report.Length > 0 ? "\n" + Surroundings.Report : "") + (SunShafts.Report.Length > 0 ? "\n" + SunShafts.Report : "") + (WeatherVeil.Report.Length > 0 ? "\n" + WeatherVeil.Report : "") + (LitSmoke.Report.Length > 0 ? "\n" + LitSmoke.Report : "") + (FilmLook.Report.Length > 0 ? "\n" + FilmLook.Report : ""), Host.Small);
         }
 
         // ---------------------------------------------------------------- the colour of the ground
@@ -686,6 +680,7 @@ namespace NaturalLight
 
         void LateUpdate()
         {
+            if (on) LeftWorlds.Look();
             have = false;
             FineShadows();
             SteadyShadows();
@@ -754,6 +749,26 @@ namespace NaturalLight
             sunDimmedElsewhere = false;
             Clouds(body, place, toSun, ref cloudSun, ref cloudSky, ref cloudGrey, ref dust);
             cloudSunNow = cloudSun;
+            // (and the clouds' own light all round, where the weather mod has measured it here: Keystone's Weather.Round. What the weather says of the
+            // sky over a place is right under a deck and wrong among towers and over the clouds: a rocket in the shade of one wall of a
+            // storm stood black before the other, sunlit one)
+            float round = body.atmosphere && Keystone.Weather.Round != null && RoundWanted ? Mathf.Clamp01(Keystone.Weather.Round(body, place, roundSaid)) : 0f;
+            RoundNow = round;
+            Color cloudsFall = Color.black;                                 // (what they put on level ground, as light)
+            float roundUp = 0f, roundDown = 1f;                             // (how much of the sky overhead and of what is below shows between them)
+            if (round > 0f)
+            {
+                roundUp = roundDown = 0f;
+                for (int w = 0; w < 4; w++) { roundUp += 0.25f * roundSaid[w].a; roundDown += 0.125f * roundSaid[4 + w].a; }
+                for (int w = 8; w < 24; w++) if ((w & 2) == 0) roundDown += 0.0625f * roundSaid[w].a;
+                // (the sides here go north, east, south, west; the measure's east, west, north, south, of each the last two over level)
+                for (int q = 0; q < 4; q++) { int s = q == 0 ? 16 : q == 1 ? 8 : q == 2 ? 20 : 12; roundSides[q] = 0.5f * (roundSaid[s + 2].a + roundSaid[s + 3].a); }
+                roundDown = Mathf.Lerp(1f, roundDown, round);
+                // (and their mean over the sky, for the haze under them: Veil.cs)
+                CloudsMean = Color.black;
+                for (int w = 0; w < 4; w++) CloudsMean += roundSaid[w] / 12f;
+                for (int w = 8; w < 24; w++) if ((w & 2) != 0) CloudsMean += roundSaid[w] / 12f;
+            }
 #if DEV
             if (sunsKept != null && sunsKept.Count < 20000 && sunKeptFrame != Time.frameCount) { sunKeptFrame = Time.frameCount; sunsKept.Add(cloudSun); }
 #endif
@@ -797,6 +812,7 @@ namespace NaturalLight
                 // good deal more brightly than the game ever let it. See FilmLook.)
                 skyLight *= 1f + 0.5f * FilmLook.Working;
                 // (under cloud, dust or fog: see UnderCloud)
+                float clearLight = skyLight;
 #if DEV
                 if (oldClouds)
                 {
@@ -818,18 +834,47 @@ namespace NaturalLight
                 // over a weather that says there is hardly a cloud. This did not by itself keep the picture from coming back from the
                 // map too bright, the eye left open through it: see FilmLook.LightEye, where the map now shuts the eye.)
                 eyeLight = Mathf.Min(Mathf.Pow(2f, FilmLook.InLight), 1f / Mathf.Max(cloudShare, 0.001f));
-                skyLight *= eyeLight;
+                skyLight *= eyeLight; clearLight *= eyeLight;
                 // (the sky is the sun's light, scattered: with the sun eclipsed it goes too, all but a little from beyond the shadow)
-                skyLight *= Mathf.Max(Eclipse.Left, 0.0003f);
+                skyLight *= Mathf.Max(Eclipse.Left, 0.0003f); clearLight *= Mathf.Max(Eclipse.Left, 0.0003f);
                 // A sky is all round, not only overhead: what stands upright is lit by the half of it in front, which is three fifths
                 // of what the ground gets (the sky is brighter towards the horizon than overhead). So the light is given as coming
                 // partly from above and partly from all round the horizon, in the shares that make it so, and little of it reaches
                 // what faces down.
                 Color skyIs = AsBright(Color.Lerp(Color.white, skyColour, skyKeep));
+                if (round > 0f)
+                {
+                    // (Two skies, by how sure the measure is: the one the weather tells of, here; and the measured one. What shows of the sky between measured
+                    // clouds is the clear sky, blue; and they themselves are light from where they stand. As strong as the
+                    // sky's is set and, where no film rolls the bright end over, held down as it is. And where the sun shines too, held to two fifths, as the blue sky's
+                    // light has always been: the game adds up what is shown, not light, so that a thing in the sun got a fifth brighter by clouds that
+                    // in truth add a twentieth to it; whole in the shade, where they are the light there is)
+                    float strong = round * sky * gain * (1f + 0.5f * FilmLook.Working) / 1.5f * eyeLight * 4f / 24f * Mathf.Lerp(1f, 0.4f, Mathf.Clamp01(cloudSun) * Mathf.Clamp01(sunUp / 0.15f));
+                    Vector3 eastward = Vector3.Cross(up, north);
+                    for (int w = 0; w < 24; w++)
+                    {
+                        Vector3 way = Keystone.Weather.RoundWay(w);
+                        int side = w >> 2;
+                        float seen = side == 0 ? openAbove : side == 1 || (w & 2) == 0 ? 1f - foundBelow : openSides[side == 2 ? 1 : side == 3 ? 3 : side == 4 ? 0 : 2];
+                        Color light = roundSaid[w]; light.a = 1f;
+                        if (light.maxColorComponent <= 0f || seen <= 0f) continue;
+                        made.AddDirectionalLight(eastward * way.x + north * way.y + up * way.z, light, strong * seen);
+                        if (way.z > 0f) cloudsFall += light * (strong * seen * way.z);
+                    }
+                    for (int q = 0; q < 4; q++) roundSides[q] *= openSides[q];
+                    Color clearIs = AsBright(Color.Lerp(Color.white, SkyOf(body), skyKeep));
+                    clearLight *= round; skyLight *= 1f - round;
+                    made.AddDirectionalLight(up, clearIs, clearLight * 1.13f * openAbove * roundUp);
+                    Sides(ref made, up, north, 0f, clearIs, clearLight * 0.565f, roundSides);
+                    clearLight *= roundUp;
+                    cloudsFall += clearIs * (clearLight * 1.41f);
+                }
                 // (and only from where it can be seen: see Surroundings)
                 made.AddDirectionalLight(up, skyIs, skyLight * 1.13f * openAbove);
                 Sides(ref made, up, north, 0f, skyIs, skyLight * 0.565f, openSides);
-                skyFalls = skyIs * (skyLight * 1.41f);
+                skyFalls = skyIs * (skyLight * 1.41f) + cloudsFall;
+                // (what comes down altogether, as if it were the sky's, for the ground's light below)
+                skyLight += (0.2126f * cloudsFall.r + 0.7152f * cloudsFall.g + 0.0722f * cloudsFall.b) / 1.41f;
                 // The sky is not the same all round. Towards the sun it is brighter, and with the sun low that side of it is lit by
                 // sunlight that has come a long way through the air and lost what the sky is the colour of: the warm side of a sunset
                 // (on Kerbin; a cold blue one through Duna's dust), which goes on glowing for a while after the sun has gone.
@@ -892,7 +937,9 @@ namespace NaturalLight
             // here, nothing between, and throw back some three quarters of it, white. Flying over an overcast, a craft's underside is
             // lit nearly as brightly as its top, as from an airliner's window the wing over a deck is; taken as the ground below
             // the deck, it had the ground's green twentieth. As much of it as the weather has cloud below the craft.)
-            float deck = DeckBelow * (cloudsBroken ? 0f : 1f);
+            float deck = DeckBelow * (cloudsBroken ? 0f : 1f) * (1f - round);
+            // (and where the clouds all round are measured, the ground is lit from as far as it shows between them, and they have their own light: above)
+            fromBelow *= roundDown;
 #if DEV
             if (NoDeck) deck = 0f;
 #endif
@@ -1036,6 +1083,19 @@ namespace NaturalLight
             return skyNow;
         }
 
+        readonly Color[] roundSaid = new Color[Keystone.Weather.RoundWays];
+        readonly float[] roundSides = { 1f, 1f, 1f, 1f };
+        /// <summary>How sure the weather mod is of its clouds' light all round where the light is worked out (0: not measured there).</summary>
+        internal static float RoundNow;
+        /// <summary>The clouds' mean light over the whole sky, as light, where it is measured (RoundNow over nought).</summary>
+        internal static Color CloudsMean;
+#if DEV
+        internal static bool RoundWanted = true;
+        /// <summary>(Development build: the clouds' own light all round taken for the scene's or not.)</summary>
+        public static string Round(string how) { if (how == "on" || how == "off") RoundWanted = how == "on"; return (RoundWanted ? "on" : "off") + ", sure of it " + RoundNow.ToString("F2") + ", all round " + Around.ToString("F3"); }
+#else
+        const bool RoundWanted = true;
+#endif
         float cloudShare = 1f;          // the share of a clear day's light on level ground there is under the weather now
         float eyeLight = 1f;            // how many times stronger the sky's light and the ground's are made for the eye open in the light (FilmLook.LightEye)
         float clearLightWas, lightWas;  // (a clear day's light on level ground, and the light there now, as light: for the development build's readout)
@@ -1634,6 +1694,11 @@ namespace NaturalLight
                 if (!changed) { itsMode = RenderSettings.ambientMode; changed = true; }
                 RenderSettings.ambientMode = AmbientMode.Custom;
                 RenderSettings.ambientProbe = probe;
+                // (beside the Deferred mod, whose shaders leave that out: with a lightning flash's while it lasts, which the weather mod
+                // puts into the same numbers)
+                SphericalHarmonicsL2 round = probe;
+                if (Flash(out Color bolt, out Vector3 boltFrom, out float boltRound)) { round.AddDirectionalLight(boltFrom, bolt, 1f); round.AddAmbientLight(bolt * boltRound); }
+                SkyFill.Give(cam, round);
             }
             else if (have && on && inside != null && inside && haveInside && Inside(cam))
             {
@@ -1662,6 +1727,7 @@ namespace NaturalLight
                     outside.AddAmbientLight(flash * flashRound);
                 }
                 RenderSettings.ambientProbe = windows && Cockpits.Probe(cam, outside, CabinGlow, drawnStrength > 0f ? drawnColour * drawnStrength : Color.black, out SphericalHarmonicsL2 lit) ? lit : insideProbe;
+                SkyFill.Give(cam, RenderSettings.ambientProbe);
                 if (windows) CabinSun();
                 // (the cabin's lamps for this camera: the cockpit's own view has its eye; the portraits have none)
                 SetCabin(CockpitView(cam) ? cockpitLevel : cabinLevel);
@@ -1671,7 +1737,8 @@ namespace NaturalLight
                 GiveStrengthBack();
                 // (every other camera, and every camera once this is off, has the game's own light)
                 RenderSettings.ambientMode = itsMode;
-                if (!have || !on) changed = false;
+                SkyFill.Leave(cam);
+                if (!have || !on) { changed = false; SkyFill.LeaveAll(); }
             }
         }
 

@@ -4,7 +4,7 @@ Light from the sky, the ground, engines and floodlights, with dark nights and a 
 
 <picture><source type="image/avif" srcset="src/NaturalLight/img/natural-light-launch.avif"><img alt="A launch at night" src="src/NaturalLight/img/natural-light-launch.webp"></picture>
 
-**Download:** [0.15.1](https://github.com/IshiakiZ/ksp-natural-light/releases/latest) · [SpaceDock](https://spacedock.info/mod/4674)
+**Download:** [0.15.2](https://github.com/IshiakiZ/ksp-natural-light/releases/latest) · [SpaceDock](https://spacedock.info/mod/4674)
 
 | Without my mods | With my mods |
 | --- | --- |
