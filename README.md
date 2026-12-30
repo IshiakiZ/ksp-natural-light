@@ -23,6 +23,10 @@ Light from the sky, the ground, engines and floodlights, with dark nights and a 
 
 <picture><source type="image/avif" srcset="src/NaturalLight/img/natural-light-shafts.avif"><img alt="The sun behind a rocket" src="src/NaturalLight/img/natural-light-shafts.webp"></picture>
 
+| Sunrise | Floodlights |
+| --- | --- |
+| <picture><source type="image/avif" srcset="src/NaturalLight/img/natural-light-dawn.avif"><img alt="Sunrise" src="src/NaturalLight/img/natural-light-dawn.webp"></picture> | <picture><source type="image/avif" srcset="src/NaturalLight/img/natural-light-lamps.avif"><img alt="Floodlights" src="src/NaturalLight/img/natural-light-lamps.webp"></picture> |
+
 *All eight of my mods are on, with Scatterer, EVE and TUFX.*
 
 ## You need
