@@ -253,7 +253,7 @@ namespace NaturalLight
             return "no such facility";
         }
 
-        /// <summary>The space centre's camera put where it is told: "rotation elevation zoom [x z [altitude]]" (degrees, degrees above level, metres from what it looks at, metres from where it began, metres up). Nothing given: where it is.</summary>
+        /// <summary>The space centre's camera put where it is told: "rotation elevation zoom [x z [altitude]]" (degrees, degrees above level, metres from what it looks at, metres from where it began, metres up, nothing given: where it is).</summary>
         public static string View(string arg)
         {
             SpaceCenterCamera2 cam = UnityEngine.Object.FindObjectOfType<SpaceCenterCamera2>();

@@ -6,7 +6,7 @@ using UnityEngine.Rendering;
 
 #if !DEV
 [assembly: KSPAssembly("NaturalLight", 0, 10)]
-[assembly: KSPAssemblyDependency("Keystone", 0, 11)]
+[assembly: KSPAssemblyDependency("Keystone", 0, 16)]
 #endif
 
 namespace NaturalLight
@@ -46,7 +46,7 @@ namespace NaturalLight
     [KSPAddon(KSPAddon.Startup.FlightAndKSC, false)]
     public sealed class Daylight : MonoBehaviour
     {
-        public const string Version = "0.15.2";
+        public const string Version = "0.15.3";
 
         static Mod mod;
         /// <summary>The mod's page in Keystone's window: for the parts of the mod that have something to say on it.</summary>
@@ -524,7 +524,7 @@ namespace NaturalLight
         /// <summary>
         /// The mean colour of the stock worlds' ground, as light, read off their own pictures (2026-10-24, on the Mac, with the
         /// pictures the game comes with and Scatterer's for Kerbin): for while a world's picture is not there to be read, as beside
-        /// Parallax until it has loaded it. Any other world is grey meanwhile.
+        /// Parallax until it has loaded it (any other world is grey meanwhile).
         /// </summary>
         static bool StockGround(string name, out Color c)
         {

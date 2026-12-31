@@ -4,7 +4,7 @@ Makes the light in KSP look real. It comes from the sky, the ground, your engine
 
 <picture><source type="image/avif" srcset="src/NaturalLight/img/natural-light-launch.avif"><img alt="A launch at night" src="src/NaturalLight/img/natural-light-launch.webp"></picture>
 
-**Download:** [0.15.2](https://github.com/IshiakiZ/ksp-natural-light/releases/latest) · [SpaceDock](https://spacedock.info/mod/4674)
+**Download:** [0.15.3](https://github.com/IshiakiZ/ksp-natural-light/releases/latest) (needs [Keystone 0.16](https://github.com/IshiakiZ/ksp-keystone/releases/latest)) · [SpaceDock](https://spacedock.info/mod/4674)
 
 | Without my mods | With my mods |
 | --- | --- |

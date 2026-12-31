@@ -289,7 +289,7 @@ namespace NaturalLight
                 if (drawn)
                 {
                     // The searchlight: its post turned to face where it points, its head tilted up on the yoke to point there. Two
-                    // empty frames say where: the post's in the rig's, and the head's in the post's. Nothing is drawn from them.
+                    // empty frames say where: the post's in the rig's, and the head's in the post's (nothing is drawn from them).
                     var post = new GameObject("floodlight " + k);
                     post.transform.position = foot;
                     post.transform.localScale = Vector3.one * Size;

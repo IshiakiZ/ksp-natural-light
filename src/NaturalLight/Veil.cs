@@ -114,7 +114,7 @@ namespace NaturalLight
         /// sky's glow at the horizon, and where nothing is drawn) standing over a sea drawn to the horizon by as far as the view
         /// turned in a frame (found on the PC, 2026-11-05, in tools/dev/scratch-2026-11-04-pc/seapan.py's swing: 32 frames of
         /// 530, there with Natural Ocean's sea, the clouds and Far Ground each taken away; under Scatterer's sea, which stood in
-        /// that strip, it had been hidden). TurnedLate (development build, WeatherVeil.Late): as before.
+        /// that strip, it had been hidden, TurnedLate (development build, WeatherVeil.Late): as before).
         /// </summary>
         void Turned(Camera cam)
         {

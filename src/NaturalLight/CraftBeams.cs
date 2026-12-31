@@ -113,8 +113,8 @@ namespace NaturalLight
 
         /// <summary>
         /// How much a metre of the air here scatters, against thick fog's (0.02 a metre: 200 m of seeing): from the weather's own
-        /// "how far one can see" (Koschmieder: 3.9 over it); clean air some thirty kilometres, next to nothing. Without a weather
-        /// mod, clean air.
+        /// "how far one can see" (Koschmieder: 3.9 over it); clean air some thirty kilometres, next to nothing (without a weather
+        /// mod, clean air).
         /// </summary>
         float Murk(Vector3 at)
         {

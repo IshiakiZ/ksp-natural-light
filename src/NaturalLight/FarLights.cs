@@ -230,6 +230,13 @@ namespace NaturalLight
             long t2 = timer.ElapsedTicks;
 #endif
             // ---- drawn: the brightest of them, each as two squares with a picture of a dot on each
+            // (one whose light or way can't be told, as a craft that is breaking up may have for a moment, isn't: it would stop all the others)
+            for (int i = points.Count - 1; i >= 0; i--)
+            {
+                Point p = points[i];
+                float sum = p.Flux * p.Fade + p.Light.r + p.Light.g + p.Light.b + p.Way.x + p.Way.y + p.Way.z + p.Mag;
+                if (float.IsNaN(sum) || float.IsInfinity(sum)) points.RemoveAt(i);
+            }
             if (points.Count > Most) { points.Sort((a, b) => a.Mag.CompareTo(b.Mag)); points.RemoveRange(Most, points.Count - Most); }
             Build(points.Count);
             if (shown == null) return;
@@ -406,7 +413,7 @@ namespace NaturalLight
         /// <summary>Light from nought to one as a picture shows it (the table, between its steps; finer than a picture's own 256).</summary>
         static float AsShown(float light)
         {
-            if (light <= 0f) return 0f;
+            if (!(light > 0f)) return 0f;
             if (light >= 1f) return 1f;
             float at = light * 1024f;
             int i = (int)at;
